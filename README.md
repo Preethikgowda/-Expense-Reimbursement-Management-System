@@ -327,5 +327,3 @@ MIT License - See [LICENSE](LICENSE) file for details
 - 🌐 **Production-Ready** - Built for enterprise use
 
 ---
-
-**Built with ❤️ using FastAPI, PostgreSQL, Redis, Elasticsearch, and Google Gemini AI**
