@@ -52,24 +52,13 @@ const AdminCreateUser = () => {
       
       setMessage({
         type: 'success',
-        text: `✅ User created successfully! Employee ID: ${data.user?.employee_id || 'N/A'}. ${data.invitation?.sent ? 'Invitation email sent!' : 'Invitation not sent.'}`
+        text: `✅ User created successfully! Employee ID: ${data.user?.employee_id || 'N/A'}. ${data.invitation?.sent ? 'Invitation email sent!' : 'Invitation not sent.'} Redirecting to dashboard...`
       });
       
-      // Reset form
-      setForm({
-        username: '',
-        email: '',
-        full_name: '',
-        role: 'employee',
-        grade: 'A',
-        department: '',
-        phone: '',
-        can_claim_expenses: true,
-        send_invitation: true
-      });
-      
-      // Refresh next employee ID
-      fetchNextEmployeeId();
+      // Redirect to admin dashboard after 1.5 seconds
+      setTimeout(() => {
+        navigate('/dashboard/admin');
+      }, 1500);
       
     } catch (err) {
       setMessage({
@@ -84,7 +73,10 @@ const AdminCreateUser = () => {
   return (
     <div className="admin-create-user">
       <div className="page-header">
-        <button className="back-btn" onClick={() => navigate('/admin/users')}>← Back to Users</button>
+        <div className="header-buttons">
+          <button className="back-btn" onClick={() => navigate('/dashboard/admin')}>← Back to Dashboard</button>
+          <button className="back-btn" onClick={() => navigate('/admin/users')}>← Back to Users</button>
+        </div>
         <h2>Create New User</h2>
         {nextEmployeeId && (
           <p className="next-id-preview">Next Employee ID: <strong>{nextEmployeeId}</strong> (auto-assigned)</p>

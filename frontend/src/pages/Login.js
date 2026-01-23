@@ -18,17 +18,20 @@ const Login = () => {
 
     try {
       console.log('Attempting login with email:', email);
-      // Call backend API
+      // Call backend API (backend expects username, not email)
       const response = await authAPI.login(email, password);
       console.log('Login response:', response);
 
-      if (response.access_token) {
+      // Extract token (response.data already unwrapped by authAPI)
+      const token = response?.access_token;
+      
+      if (token) {
         // Store tokens in localStorage
         localStorage.setItem('user_email', email);
-        localStorage.setItem('user_token', response.access_token);
+        localStorage.setItem('user_token', token);
         
         // Extract role from JWT token (convert to lowercase for consistency)
-        const role = (getUserRoleFromToken(response.access_token) || '').toLowerCase();
+        const role = (getUserRoleFromToken(token) || '').toLowerCase();
         localStorage.setItem('user_role', role);
         
         console.log('Login successful! Role:', role);
@@ -92,6 +95,12 @@ const Login = () => {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        {/* Forgot Password Link */}
+        <div className="forgot-password-link">
+          <span>Forgot your password? </span>
+          <a href="/forgot-password">Reset here</a>
+        </div>
 
         {/* Create Account Link */}
         

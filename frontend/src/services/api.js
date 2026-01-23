@@ -39,14 +39,31 @@ apiClient.interceptors.response.use(
 // Auth APIs
 export const authAPI = {
   login: async (email, password) => {
-    const formData = new FormData();
-    formData.append('username', email);
-    formData.append('password', password);
+    const params = new URLSearchParams();
+    params.append('username', email);
+    params.append('password', password);
     
-    const response = await apiClient.post('/auth/login', formData, {
+    const response = await apiClient.post('/auth/login', params, {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     });
     return response.data;
+  },
+
+  // Request password reset
+  forgotPassword: async (email) => {
+    // POST to /auth/forgot-password (backend should handle sending email/OTP)
+    return apiClient.post('/auth/forgot-password', { email });
+  },
+
+  // Reset password using OTP
+  resetPassword: async (email, otp, newPassword, confirmPassword) => {
+    // POST to /auth/reset-password
+    return apiClient.post('/auth/reset-password', {
+      email,
+      otp,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    });
   },
 };
 

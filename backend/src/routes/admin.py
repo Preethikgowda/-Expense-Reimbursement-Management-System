@@ -534,7 +534,7 @@ async def get_all_users(
     skip: int = 0,
     limit: int = 100,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Get all users (Admin only)
@@ -575,7 +575,7 @@ async def get_all_users(
 async def get_user_details(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Get specific user details (Admin only)
@@ -601,7 +601,7 @@ async def get_user_details(
 async def toggle_user_active(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Activate/Deactivate user (Admin only)
@@ -662,7 +662,7 @@ async def toggle_user_active(
 async def toggle_claim_permission(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Toggle expense claim permission (Admin only)
@@ -717,7 +717,7 @@ async def update_user_role(
     user_id: int,
     new_role: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Update user role (Admin only)
@@ -784,7 +784,7 @@ async def update_user_grade(
     user_id: int,
     new_grade: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Update user grade (Admin only)
@@ -845,7 +845,7 @@ async def update_user_grade(
 @router.get("/system-stats")
 async def get_system_stats(
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Get system statistics (Admin only)
@@ -919,7 +919,7 @@ async def get_system_stats(
 async def delete_user(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(auth_service.require_role("admin"))
+    current_user: User = Depends(auth_service.require_role("ADMIN"))
 ):
     """
     Delete user (Admin only)

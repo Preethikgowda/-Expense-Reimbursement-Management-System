@@ -23,13 +23,14 @@
 
 .modal-content {
   background: white;
-  border-radius: 8px;
+  border-radius: 12px;
   max-width: 600px;
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   animation: slideUp 0.3s ease;
+  border: 1px solid #E0E0E0;
 }
 
 @keyframes slideUp {
@@ -48,19 +49,19 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 24px;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid #E0E0E0;
 }
 
 .modal-title-section h2 {
   font-size: 20px;
   font-weight: 700;
-  color: #000;
+  color: #1a1a1a;
   margin: 0 0 4px 0;
 }
 
 .modal-title-section p {
   font-size: 13px;
-  color: #999;
+  color: #616161;
   margin: 0;
 }
 
@@ -68,7 +69,7 @@
   background: none;
   border: none;
   font-size: 24px;
-  color: #999;
+  color: #616161;
   cursor: pointer;
   padding: 0;
   width: 32px;
@@ -76,13 +77,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: all 0.2s ease;
 }
 
 .modal-close:hover {
-  background-color: #f5f5f5;
-  color: #333;
+  background-color: #FAFAFA;
+  color: #1a1a1a;
 }
 
 /* Form */
@@ -265,14 +266,14 @@
 }
 
 .btn-submit {
-  background-color: #000;
+  background-color: #00796B;
   color: white;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #333;
+  background-color: #005a52;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 121, 107, 0.3);
 }
 
 .btn-submit:active:not(:disabled) {

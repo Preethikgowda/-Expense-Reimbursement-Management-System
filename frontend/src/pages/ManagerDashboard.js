@@ -118,9 +118,9 @@ const ManagerDashboard = () => {
   const categories = ['All Categories', 'TRAVEL', 'FOOD', 'OFFICE', 'CONFERENCE', 'ACCOMMODATION'];
 
   const getAIStatusColor = (confidence) => {
-    if (confidence >= 90) return '#28A745';
-    if (confidence >= 75) return '#FFC107';
-    return '#DC3545';
+    if (confidence >= 90) return '#2E7D32';
+    if (confidence >= 75) return '#00796B';
+    return '#C62828';
   };
 
   const stats = {
@@ -137,7 +137,7 @@ const ManagerDashboard = () => {
       <div className="dashboard-header">
         <div className="header-left">
           <h1>Manager Dashboard</h1>
-          <p>Review and approve expense reimbursements</p>
+         
         </div>
         <div className="header-right">
           <button className="btn-export-reports" onClick={handleExportReports}>
@@ -157,9 +157,10 @@ const ManagerDashboard = () => {
             <span className="stat-label">Pending Review</span>
             <span className="stat-icon">⏳</span>
           </div>
-          <div className="stat-value" style={{ color: '#FFC107' }}>
-            {stats.pendingReview.count}
-          </div>
+          <div className="stat-value" style={{ color: '#00796B' }}>
+  {stats.pendingReview.count}
+</div>
+
           <div className="stat-subtitle">{stats.pendingReview.subtitle}</div>
         </div>
 

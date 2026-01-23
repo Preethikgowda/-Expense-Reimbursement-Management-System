@@ -37,7 +37,8 @@ class AIService:
         category: str,
         amount: float,
         user_grade: str,
-        description: str
+        description: str,
+        employee_id: str = None
     ) -> Dict[str, Any]:
         """
         Simple bill analysis (for backward compatibility with existing routes)
@@ -48,6 +49,7 @@ class AIService:
             amount: Claimed amount
             user_grade: Employee grade
             description: Expense description
+            employee_id: Employee ID for reference
             
         Returns:
             dict: Analysis results
@@ -55,9 +57,17 @@ class AIService:
         try:
             logger.info(f"Starting AI analysis for bill: {file_path}")
             
+            # ✅ Normalize category to lowercase for settings lookup
+            category_normalized = category.lower() if isinstance(category, str) else category
+            logger.info(f"Looking up rules for grade={user_grade}, category={category_normalized}")
+            
             # Get expense rules for grade
             expense_rules = settings.EXPENSE_RULES.get(user_grade, {})
-            category_rules = expense_rules.get(category, {})
+            category_rules = expense_rules.get(category_normalized, {})
+            
+            # Log what we found
+            grade_limit = category_rules.get('max_amount', 'Not Specified')
+            logger.info(f"Found category_rules: {category_rules}, Grade limit: {grade_limit}")
             
             # Load bill image
             bill_image = await self._load_bill_as_image(file_path)
@@ -71,7 +81,7 @@ class AIService:
             
             # Create analysis prompt
             prompt = self._create_simple_analysis_prompt(
-                category, amount, user_grade, description, category_rules, ocr_text
+                category_normalized, amount, user_grade, description, category_rules, ocr_text, employee_id
             )
             
             # Generate AI analysis
@@ -81,13 +91,28 @@ class AIService:
             analysis = self._parse_ai_response(response.text)
             
             # Add validation results
-            analysis["is_within_limits"] = self._check_limits(
-                category, amount, user_grade, analysis.get("travel_mode")
+            is_within_limits, limit_message = self._check_limits(
+                category_normalized, amount, user_grade, analysis.get("travel_mode")
             )
+            analysis["is_within_limits"] = is_within_limits
+            analysis["grade_limit_check"] = limit_message or f"Within grade {user_grade} limits"
             
-            # Add OCR text if available
-            if ocr_text:
-                analysis["ocr_text"] = ocr_text[:500]  # First 500 chars
+            # ✅ FIX: Get the actual grade limit from settings
+            expense_rules = settings.EXPENSE_RULES.get(user_grade, {})
+            grade_limit = expense_rules.get(category_normalized, {}).get('max_amount', 'Not Specified')
+            limit_status = "EXCEEDS" if not is_within_limits else "WITHIN"
+            
+            # ✅ FIX: Reconstruct summary with CORRECT limit status (backend-validated)
+            analysis["summary"] = f"For Employee {employee_id}, the claim for ₹{amount} {limit_status} grade {user_grade} limit (₹{grade_limit})." if employee_id else f"Claim for ₹{amount} {limit_status} grade {user_grade} limit (₹{grade_limit})."
+            
+            # ✅ FIX: Update recommendation if it exceeds limits
+            if not is_within_limits:
+                analysis["recommendation"] = "REJECT"
+                analysis["recommendation_reason"] = f"Amount ₹{amount} exceeds grade {user_grade} limit of ₹{grade_limit} for {category_normalized}. {analysis.get('recommendation_reason', '')}"
+            
+            # Add employee ID if provided
+            if employee_id:
+                analysis["employee_id"] = employee_id
             
             logger.info(f"✅ AI analysis completed successfully")
             return analysis
@@ -105,7 +130,8 @@ class AIService:
         description: str,
         expense_date: date,
         trip_start_date: Optional[date] = None,
-        trip_end_date: Optional[date] = None
+        trip_end_date: Optional[date] = None,
+        employee_id: str = None
     ) -> Dict[str, Any]:
         """
         Analyze bill using OCR + Gemini AI
@@ -119,12 +145,17 @@ class AIService:
             expense_date: Date of expense
             trip_start_date: Trip start date (optional)
             trip_end_date: Trip end date (optional)
+            employee_id: Employee ID for reference
             
         Returns:
             dict: Analysis results with OCR text
         """
         try:
             logger.info(f"Starting enhanced AI analysis for bill: {file_path}")
+            
+            # ✅ Normalize category to lowercase for settings lookup
+            category_normalized = category.lower() if isinstance(category, str) else category
+            logger.info(f"Looking up rules for grade={user_grade}, category={category_normalized}")
             
             # Step 1: Extract text using OCR
             ocr_text = await self._extract_text_ocr(file_path)
@@ -140,12 +171,14 @@ class AIService:
             
             # Step 4: Get expense rules for grade
             expense_rules = settings.EXPENSE_RULES.get(user_grade, {})
-            category_rules = expense_rules.get(category, {})
+            category_rules = expense_rules.get(category_normalized, {})
+            grade_limit = category_rules.get('max_amount', 'Not Specified')
+            logger.info(f"Found category_rules: {category_rules}, Grade limit: {grade_limit}")
             
             # Step 5: Create enhanced analysis prompt with OCR text
             prompt = self._create_enhanced_analysis_prompt(
-                category, amount, user_grade, description,
-                expense_date, ocr_text, date_validation, category_rules
+                category_normalized, amount, user_grade, description,
+                expense_date, ocr_text, date_validation, category_rules, employee_id
             )
             
             # Step 6: Generate AI analysis
@@ -157,9 +190,25 @@ class AIService:
             # Step 8: Add OCR text and validations
             analysis["ocr_text"] = ocr_text
             analysis["date_validation"] = date_validation
-            analysis["is_within_limits"] = self._check_limits(
-                category, amount, user_grade, analysis.get("travel_mode")
+            is_within_limits, limit_message = self._check_limits(
+                category_normalized, amount, user_grade, analysis.get("travel_mode")
             )
+            analysis["is_within_limits"] = is_within_limits
+            analysis["grade_limit_check"] = limit_message or f"Within grade {user_grade} limits"
+            
+            # ✅ FIX: Reconstruct summary with CORRECT limit status (backend-validated)
+            limit_status = "EXCEEDS" if not is_within_limits else "WITHIN"
+            
+            analysis["summary"] = f"For Employee {employee_id}, the claim for ₹{amount} {limit_status} grade {user_grade} limit (₹{grade_limit})." if employee_id else f"Claim for ₹{amount} {limit_status} grade {user_grade} limit (₹{grade_limit})."
+            
+            # ✅ FIX: Update recommendation if it exceeds limits
+            if not is_within_limits:
+                analysis["recommendation"] = "REJECT"
+                analysis["recommendation_reason"] = f"Amount ₹{amount} exceeds grade {user_grade} limit of ₹{grade_limit} for {category_normalized}. {analysis.get('recommendation_reason', '')}"
+            
+            # Add employee ID if provided
+            if employee_id:
+                analysis["employee_id"] = employee_id
             
             logger.info(f"Enhanced AI analysis completed for bill: {file_path}")
             return analysis
@@ -247,14 +296,16 @@ class AIService:
         user_grade: str,
         description: str,
         category_rules: dict,
-        ocr_text: str
+        ocr_text: str,
+        employee_id: str = None
     ) -> str:
         """Create simple analysis prompt for basic bill analysis"""
         
         ocr_section = f"\n**OCR Extracted Text:**\n{ocr_text[:500]}\n" if ocr_text else ""
+        employee_section = f"\n**Employee ID: {employee_id}" if employee_id else ""
         
         prompt = f"""
-You are an expert expense auditor analyzing a bill for an expense reimbursement claim.
+You are an expert expense auditor analyzing a bill for an expense reimbursement claim.{employee_section}
 
 **CRITICAL DATE FORMAT INSTRUCTION:**
 - Indian bills use DD/MM/YY or DD/MM/YYYY format (DAY first, then MONTH)
@@ -280,6 +331,7 @@ Analyze the bill image and provide your assessment in JSON format.
 
 Return ONLY valid JSON with this structure:
 {{
+  "employee_id": "{employee_id or 'N/A'}",
   "is_authentic": true/false,
   "confidence_score": 0-100,
   "bill_number": "extracted bill number or null",
@@ -292,19 +344,23 @@ Return ONLY valid JSON with this structure:
   "travel_mode": "bus/train/cab/etc or null",
   "travel_route": "from-to or null",
   "payment_method": "cash/card/upi or null",
+  "grade_limit_status": "WITHIN LIMITS / EXCEEDS LIMITS",
+  "grade_limit_details": "Grade {user_grade} limit: ₹{category_rules.get('max_amount', 'N/A')}, Claimed: ₹{amount}",
   "red_flags": ["list any suspicious elements"],
   "missing_elements": ["list missing required elements"],
   "recommendation": "APPROVE/REJECT/REVIEW",
-  "recommendation_reason": "detailed reason",
-  "summary": "brief 1-2 line summary",
-  "detailed_analysis": "comprehensive analysis"
+  "recommendation_reason": "detailed reason including grade limit status",
+  "summary": "brief 1-2 line summary including employee ID and grade limit status",
+  "detailed_analysis": "comprehensive analysis including comparison with grade {user_grade} limits"
 }}
 
 **Key Checks:**
 1. Does amount on bill match claimed amount?
 2. Is bill authentic (not tampered)?
 3. Are all required details visible?
-4. Is it within grade limits?
+4. **CRITICAL: Is claimed amount (₹{amount}) within grade {user_grade} limits (max: ₹{category_rules.get('max_amount', 'N/A')})?**
+   - If amount exceeds limit, clearly state in summary and recommendation_reason
+   - Include employee ID in analysis for tracking
 
 Return ONLY the JSON, no other text.
 """
@@ -520,12 +576,17 @@ Return ONLY the JSON, no other text.
         expense_date: date,
         ocr_text: str,
         date_validation: Dict,
-        category_rules: dict
+        category_rules: dict,
+        employee_id: str = None
     ) -> str:
         """Create enhanced prompt with OCR text"""
         
+        employee_section = f"\n**Employee ID: {employee_id}" if employee_id else ""
+        grade_limit = category_rules.get('max_amount', 'Not specified')
+        
         prompt = f"""
-You are an expert expense auditor analyzing a bill with OCR-extracted text.
+You are an expert expense auditor analyzing a bill with OCR-extracted text.{employee_section}
+**Grade {user_grade} Limit for {category.title()}: ₹{grade_limit}**
 
 **CRITICAL DATE FORMAT INSTRUCTION:**
 - Indian bills use DD/MM/YY or DD/MM/YYYY format (DAY first, then MONTH)
@@ -556,6 +617,7 @@ Analyze the bill thoroughly and provide your assessment in JSON format.
 
 Return ONLY valid JSON with this structure:
 {{
+  "employee_id": "{employee_id or 'N/A'}",
   "is_authentic": true/false,
   "confidence_score": 0-100,
   "bill_number": "extracted from OCR or image",
@@ -568,20 +630,25 @@ Return ONLY valid JSON with this structure:
   "travel_mode": "bus/train/cab/etc or null",
   "travel_route": "from-to or null",
   "payment_method": "cash/card/upi or null",
+  "grade_limit_status": "WITHIN LIMITS / EXCEEDS LIMITS",
+  "grade_limit_details": "Claimed: ₹{amount} | Grade {user_grade} Limit: ₹{grade_limit}",
   "red_flags": ["list any suspicious elements"],
   "missing_elements": ["list missing required elements"],
   "recommendation": "APPROVE/REJECT/REVIEW",
-  "recommendation_reason": "detailed reason",
-  "summary": "brief 1-2 line summary",
-  "detailed_analysis": "comprehensive analysis including OCR findings"
+  "recommendation_reason": "detailed reason including employee ID and grade limit status",
+  "summary": "brief summary mentioning employee ID, claimed amount vs grade limit",
+  "detailed_analysis": "comprehensive analysis with grade limit comparison and final decision"
 }}
 
 **Key Checks:**
-1. Does extracted amount match claimed amount?
+1. Does extracted amount (₹{amount}) match claimed amount?
 2. Is bill date valid and within trip dates?
 3. Are all required details present?
 4. Any signs of tampering or fraud?
-5. Is it within grade limits?
+5. **CRITICAL: Is claimed amount (₹{amount}) within grade {user_grade} limit (₹{grade_limit})?**
+   - In summary and detailed_analysis, clearly state if this EXCEEDS or is WITHIN the grade limit
+   - Always include Employee ID ({employee_id or 'Unknown'}) in the analysis
+   - If exceeds limit, provide clear recommendation (REJECT/REVIEW)
 
 Return ONLY the JSON, no other text.
 """

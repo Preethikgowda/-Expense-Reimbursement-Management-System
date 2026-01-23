@@ -1,24 +1,25 @@
 .login-container {
   min-height: 100vh;
-  background-color: #f0f2f5;
+  background: linear-gradient(135deg, #F5F5F5 0%, #FAFAFA 100%);
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 20px;
+  font-family: 'Inter', sans-serif;
 }
 
 .login-card {
   background: white;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 50px 40px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
   width: 100%;
   max-width: 450px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #E0E0E0;
 }
 
 .login-card h1 {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   color: #1a1a1a;
   margin-bottom: 8px;
@@ -26,19 +27,22 @@
 
 .login-subtitle {
   font-size: 14px;
-  color: #666;
+  color: #616161;
   margin-bottom: 30px;
 }
 
 /* Error Message */
 .error-message {
-  background-color: #fee;
-  color: #c33;
-  padding: 12px;
-  border-radius: 4px;
+  background-color: #FFEBEE;
+  color: #C62828;
+  padding: 14px;
+  border-radius: 6px;
   margin-bottom: 20px;
-  font-size: 13px;
-  border-left: 4px solid #c33;
+  font-size: 14px;
+  border-left: 4px solid #C62828;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 /* Form Group */
@@ -49,7 +53,7 @@
 }
 
 .form-group label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #1a1a1a;
   margin-bottom: 8px;
@@ -58,20 +62,20 @@
 .form-group input,
 .form-group select {
   padding: 12px 14px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
   font-size: 14px;
   font-family: inherit;
-  background-color: #f9f9f9;
+  background-color: #FAFAFA;
   transition: all 0.3s ease;
 }
 
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #0066cc;
+  border-color: #00796B;
   background-color: white;
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  box-shadow: 0 0 0 3px rgba(0, 121, 107, 0.1);
 }
 
 .form-group input::placeholder {
@@ -93,10 +97,10 @@
 .signin-button {
   width: 100%;
   padding: 12px;
-  background-color: #0066cc;
+  background-color: #00796B;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -106,16 +110,17 @@
 }
 
 .signin-button:hover:not(:disabled) {
-  background-color: #0052a3;
-  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.2);
+  background-color: #004D40;
+  box-shadow: 0 6px 16px rgba(0, 121, 107, 0.25);
+  transform: translateY(-2px);
 }
 
 .signin-button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(0);
 }
 
 .signin-button:disabled {
-  background-color: #ccc;
+  background-color: #BDBDBD;
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -123,19 +128,19 @@
 /* Signup Link */
 .signup-link {
   text-align: center;
-  font-size: 13px;
-  color: #666;
+  font-size: 14px;
+  color: #616161;
 }
 
 .signup-link a {
-  color: #0066cc;
+  color: #00796B;
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease;
 }
 
 .signup-link a:hover {
-  color: #0052a3;
+  color: #004D40;
   text-decoration: underline;
 }
 
@@ -146,7 +151,7 @@
   }
 
   .login-card h1 {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .login-subtitle {
@@ -157,4 +162,17 @@
   .form-group {
     margin-bottom: 15px;
   }
+  .nav-link-btn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #6b7280;
+  cursor: pointer;
+  font-family: inherit;
 }
+
+.nav-link-btn:hover {
+  color: #2563eb;
+}
+}
+

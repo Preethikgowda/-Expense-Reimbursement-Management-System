@@ -85,7 +85,7 @@
 }
 
 .mark-all-read-btn {
-  background: #3b82f6;
+  background: #00796B;
   color: white;
   border: none;
   padding: 6px 12px;
@@ -96,7 +96,7 @@
 }
 
 .mark-all-read-btn:hover {
-  background: #2563eb;
+  background: #005a52;
 }
 
 .clear-all-btn {

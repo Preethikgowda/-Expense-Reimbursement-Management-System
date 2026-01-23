@@ -115,16 +115,18 @@ const EmployeeDashboard = () => {
 
   const getStatusBadgeColor = (status) => {
     const statusLower = status?.toLowerCase();
-    switch(statusLower) {
-      case 'submitted':
-      case 'pending':
-        return '#FFC107';
+
+    switch (statusLower) {
       case 'approved':
-        return '#28A745';
+        return '#2E7D32';   // Professional green
+      case 'pending':
+        return '#ED6C02';   // Muted orange
+      case 'submitted':
+        return '#0277BD';   // Calm professional blue
       case 'rejected':
-        return '#DC3545';
+        return '#C62828';   // Deep red
       default:
-        return '#6C757D';
+        return '#607D8B';   // Neutral grey
     }
   };
 
@@ -139,7 +141,7 @@ const EmployeeDashboard = () => {
       <div className="dashboard-header">
         <div className="header-left">
           <h1>Employee Dashboard</h1>
-          <p>Manage your expense reimbursements</p>
+          
         </div>
         <div className="header-right">
           <button className="btn-new-expense" onClick={handleNewExpense}>
@@ -160,7 +162,7 @@ const EmployeeDashboard = () => {
         <div className="stat-card">
           <div className="stat-header">
             <span className="stat-label">Total Expenses</span>
-            <span className="stat-icon">📋</span>
+            
           </div>
           <div className="stat-value">{stats.total.count}</div>
           <div className="stat-amount">₹{(stats.total.amount || 0).toLocaleString('en-IN')}</div>
@@ -169,27 +171,27 @@ const EmployeeDashboard = () => {
         <div className="stat-card">
           <div className="stat-header">
             <span className="stat-label">Pending</span>
-            <span className="stat-icon">⏳</span>
+            
           </div>
-          <div className="stat-value" style={{ color: '#FFC107' }}>{stats.pending.count}</div>
+          <div className="stat-value" style={{ color: '#00796B' }}>{stats.pending.count}</div>
           <div className="stat-subtitle">Awaiting approval</div>
         </div>
 
         <div className="stat-card">
           <div className="stat-header">
             <span className="stat-label">Approved</span>
-            <span className="stat-icon">✅</span>
+            
           </div>
-          <div className="stat-value" style={{ color: '#28A745' }}>{stats.approved.count}</div>
+          <div className="stat-value" style={{ color: '#00796B' }}>{stats.approved.count}</div>
           <div className="stat-amount">₹{(stats.approved.amount || 0).toLocaleString('en-IN')} total</div>
         </div>
 
         <div className="stat-card">
           <div className="stat-header">
             <span className="stat-label">Rejected</span>
-            <span className="stat-icon">❌</span>
+            
           </div>
-          <div className="stat-value" style={{ color: '#DC3545' }}>{stats.rejected.count}</div>
+          <div className="stat-value" style={{ color: '#00796B' }}>{stats.rejected.count}</div>
           <div className="stat-subtitle">Needs resubmission</div>
         </div>
       </div>

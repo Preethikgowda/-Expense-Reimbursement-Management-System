@@ -253,10 +253,6 @@ async def login(
     
     tokens = auth_service.create_tokens(user)
     
-    # Update last login
-    user.last_login = datetime.now()
-    db.commit()
-    
     logger.info(f"User logged in: {user.username}")
     
     return tokens

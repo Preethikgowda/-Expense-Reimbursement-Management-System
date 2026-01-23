@@ -290,7 +290,8 @@ async def create_expense_claim(
                 category=category,
                 amount=amount,
                 user_grade=current_user.grade.value if hasattr(current_user.grade, 'value') else str(current_user.grade),
-                description=description
+                description=description,
+                employee_id=current_user.employee_id
             )
             
             logger.info(f"AI recommendation: {ai_analysis.get('recommendation', 'REVIEW')}")
@@ -815,7 +816,8 @@ async def create_multi_bill_claim(
                 category=bill_data["category"],
                 amount=bill_data["amount"],
                 user_grade=current_user.grade.value if hasattr(current_user.grade, 'value') else str(current_user.grade),
-                description=bill_data["description"]
+                description=bill_data["description"],
+                employee_id=current_user.employee_id
             )
             
             bill_data["ai_analysis"] = ai_analysis
@@ -1552,7 +1554,8 @@ async def update_expense(
                 category=expense.category,
                 amount=expense.amount,
                 user_grade=current_user.grade.value if hasattr(current_user.grade, 'value') else str(current_user.grade),
-                description=expense.description
+                description=expense.description,
+                employee_id=current_user.employee_id
             )
             
             # Update file and AI fields

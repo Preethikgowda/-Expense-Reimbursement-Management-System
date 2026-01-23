@@ -48,6 +48,10 @@ class AuthService:
         if not user.is_active:
             return None
         
+        # Force load of relationship before commit to avoid lazy loading later
+        _ = user.grade.value
+        _ = user.role.value
+        
         # Update last login
         user.last_login = datetime.utcnow()
         db.commit()
@@ -154,14 +158,19 @@ class AuthService:
         Decorator to require specific role(s)
         
         Args:
-            roles: Required roles
+            roles: Required roles (e.g., "ADMIN", "MANAGER")
         """
         async def role_checker(current_user: User = Depends(self.get_current_user)):
-            if current_user.role.value not in roles:
+            user_role_value = current_user.role.value if hasattr(current_user.role, 'value') else str(current_user.role)
+            logger.info(f"Role check: User {current_user.username} has role '{user_role_value}', required roles: {roles}")
+            
+            if user_role_value not in roles:
+                logger.warning(f"Access denied for user {current_user.username}: role '{user_role_value}' not in {roles}")
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail=f"Access denied. Required role(s): {', '.join(roles)}"
                 )
+            logger.info(f"Access granted for user {current_user.username} with role {user_role_value}")
             return current_user
         
         return role_checker

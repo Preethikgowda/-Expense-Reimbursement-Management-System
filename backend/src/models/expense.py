@@ -9,6 +9,7 @@ from datetime import datetime
 import enum
 
 from src.config.database import Base
+from src.models.user import User
 
 
 class ExpenseCategory(str, enum.Enum):

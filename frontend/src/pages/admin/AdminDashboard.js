@@ -17,8 +17,14 @@ const AdminDashboard = () => {
     
     console.log('AdminDashboard loaded - Token:', !!token, 'Role:', role);
     
-    if (!token || role !== 'admin') {
-      console.log('Not authorized, redirecting...');
+    if (!token || !role) {
+      console.log('Not authenticated, redirecting...');
+      navigate('/login');
+      return;
+    }
+    
+    if (role !== 'admin') {
+      console.log('Not admin (role is ' + role + '), redirecting...');
       navigate('/login');
       return;
     }
@@ -53,7 +59,7 @@ const AdminDashboard = () => {
       <div className="dashboard-header">
         <div className="header-left">
           <h1>🛡️ Admin Dashboard</h1>
-          <p>Manage users and view system statistics</p>
+          
         </div>
         <div className="header-right">
           <button onClick={() => navigate('/admin/users')}>👥 Manage Users</button>
@@ -74,19 +80,19 @@ const AdminDashboard = () => {
           <div className="stats-grid">
             <div className="stat-card">
               <h3>👥 Total Users</h3>
-              <p>{stats?.users_count ?? stats?.total_users ?? 'N/A'}</p>
+              <p>{stats?.users?.total ?? 'N/A'}</p>
             </div>
             <div className="stat-card">
               <h3>📝 Total Expenses</h3>
-              <p>{stats?.expenses_count ?? stats?.total_expenses ?? 'N/A'}</p>
+              <p>{stats?.expenses?.total ?? 'N/A'}</p>
             </div>
             <div className="stat-card">
               <h3>⏳ Pending Approvals</h3>
-              <p>{stats?.pending_approvals ?? stats?.pending_count ?? 'N/A'}</p>
+              <p>{stats?.expenses?.pending ?? 'N/A'}</p>
             </div>
             <div className="stat-card">
               <h3>✅ Approved</h3>
-              <p>{stats?.approved_count ?? stats?.approved_expenses ?? 'N/A'}</p>
+              <p>{stats?.expenses?.approved ?? 'N/A'}</p>
             </div>
           </div>
         )}

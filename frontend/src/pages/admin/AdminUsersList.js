@@ -34,8 +34,11 @@ const AdminUsersList = () => {
   return (
     <div className="admin-users">
       <div className="users-header">
-        <h2>All Users</h2>
-        <div>
+        <div className="header-left">
+          <button className="back-btn" onClick={() => navigate('/dashboard/admin')}>← Back to Dashboard</button>
+          <h2>All Users</h2>
+        </div>
+        <div className="header-right">
           <button onClick={() => navigate('/admin/create-user')}>Create User</button>
         </div>
       </div>

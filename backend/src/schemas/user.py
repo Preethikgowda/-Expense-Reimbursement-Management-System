@@ -10,12 +10,12 @@ from enum import Enum
 
 
 class UserRoleEnum(str, Enum):
-    """User role enumeration"""
-    EMPLOYEE = "employee"
-    MANAGER = "manager"
-    HR = "hr"
-    FINANCE = "finance"
-    ADMIN = "admin"
+    """User role enumeration - matches database uppercase values"""
+    EMPLOYEE = "EMPLOYEE"
+    MANAGER = "MANAGER"
+    HR = "HR"
+    FINANCE = "FINANCE"
+    ADMIN = "ADMIN"
 
 
 class UserGradeEnum(str, Enum):
